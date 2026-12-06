@@ -1,0 +1,19 @@
+name: gristle
+on: pull_request
+
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: diff lockfile
+        run: |
+          base=${{ github.event.pull_request.base.sha }}
+          git show "$base:package-lock.json" > /tmp/base.lock
+          gristle diff /tmp/base.lock package-lock.json --explain --fail-on high
